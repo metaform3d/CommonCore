@@ -27,7 +27,7 @@ public extension Animated {
     }
 }
 
-public enum AnimationGangType {
+public enum AnimationGangType: Sendable {
     case serial
     case parallel
 }
@@ -76,14 +76,16 @@ public class AnimationGang: Animated {
 
         switch type {
         case .parallel:
-            var remains: [Float] = []
+            // the gang ends with its last child, which has the least time left over. children that
+            // ended in earlier updates don't count: their remainders are from other intervals
+            var least = Float.infinity
             for i in (0 ..< list.count).reversed() {
                 guard !update(anim: list[i]) else { continue }
-                remains.append(tail)
+                least = min(least, tail)
                 list.remove(at: i)
             }
             guard list.isEmpty else { return }
-            remainder = remains.max()
+            remainder = least
         case .serial:
             while !list.isEmpty {
                 guard !update(anim: list[0]) else { return }
@@ -132,27 +134,30 @@ public class AnimationEvent: Animated {
 public class AnimationInterval: Animated {
     public let total: Float
     var current: Float = 0
+    /// an interval of zero length still has to be run once to be done
+    private var started = false
     public init(total: Float) {
         self.total = total
     }
 
     public func update(dt: Float) {
+        started = true
         current += dt
     }
 
-    public var fraction: Float { current / total }
+    public var fraction: Float { total > 0 ? current / total : (started ? 1 : 0) }
 
     public func curve(_ type: AnimationCurve) -> Float {
         type.map(t: fraction)
     }
 
     public var remainder: Float? {
-        current > total ? current - total : nil
+        started && current >= total ? current - total : nil
     }
 }
 
 /// Common interpolation curves
-public enum AnimationCurve {
+public enum AnimationCurve: Sendable {
     case linear
     case easeInQuad, easeOutQuad, easeInOutQuad
     case easeInCubic, easeOutCubic, easeInOutCubic

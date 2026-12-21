@@ -187,6 +187,16 @@ public extension SIMD3 where Scalar: BinaryFloatingPoint {
     init(quantized: SIMD3<Int>, at scale: Scalar) {
         self = [Scalar(quantized.x) * scale, Scalar(quantized.y) * scale, Scalar(quantized.z) * scale]
     }
+
+    /// Two unit vectors perpendicular to this one and to each other, or nil for a zero vector.
+    func orthogonalAxes() -> (Self, Self)? {
+        guard let norm = self.normalized() else { return nil }
+        let majorAxis = self.absoluteValue.argmax
+        var jank = Self.zero
+        jank[(majorAxis + 1) % 3] = 1
+        guard let second = norm.cross(jank).normalized() else { return nil }
+        return (second, second.cross(norm))
+    }
 }
 
 public extension SIMD4 {
@@ -201,16 +211,6 @@ public extension SIMD2 where Scalar == Float {
 
 public extension SIMD3 where Scalar == Float {
     var asDouble: SIMD3<Double> { SIMD3<Double>(self) }
-
-    /// Two unit vectors perpendicular to this one and to each other, or nil for a zero vector.
-    func orthogonalAxes() -> (SIMD3<Float>, SIMD3<Float>)? {
-        guard let norm = self.normalized() else { return nil }
-        let majorAxis = self.absoluteValue.argmax
-        var jank = SIMD3<Float>.zero
-        jank[(majorAxis + 1) % 3] = 1
-        guard let second = norm.cross(jank).normalized() else { return nil }
-        return (second, second.cross(norm))
-    }
 }
 
 public extension SIMD2 where Scalar == Double {

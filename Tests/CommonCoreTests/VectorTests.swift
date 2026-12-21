@@ -25,12 +25,19 @@ struct VectorTests {
     }
 
     @Test func orthogonalAxesAreUnitAndPerpendicular() throws {
-        for v: Vec3 in [.i, .j, .k, [1, 2, 3], [-3, 0.25, 4]] {
+        // the Double tolerance is too tight for a result that went through Float
+        try checkOrthogonalAxes(Float.self, tolerance: 1e-5)
+        try checkOrthogonalAxes(Double.self, tolerance: 1e-14)
+    }
+
+    private func checkOrthogonalAxes<S: BinaryFloatingPoint & SIMDScalar>(_: S.Type, tolerance: S) throws {
+        let vectors: [SIMD3<S>] = [.i, .j, .k, [1, 2, 3], [-3, 1 / 4, 4]]
+        for v in vectors {
             let (a, b) = try #require(v.orthogonalAxes())
-            #expect(abs(a.length - 1) < 1e-5 && abs(b.length - 1) < 1e-5)
-            #expect(abs(a.dot(v)) < 1e-5 && abs(b.dot(v)) < 1e-5 && abs(a.dot(b)) < 1e-5)
+            #expect(abs(a.length - 1) < tolerance && abs(b.length - 1) < tolerance)
+            #expect(abs(a.dot(v)) < tolerance && abs(b.dot(v)) < tolerance && abs(a.dot(b)) < tolerance)
         }
-        #expect(Vec3.zero.orthogonalAxes() == nil)
+        #expect(SIMD3<S>().orthogonalAxes() == nil)
     }
 
     @Test func swizzle() {
