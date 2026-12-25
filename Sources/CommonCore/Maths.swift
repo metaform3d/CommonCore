@@ -24,6 +24,8 @@ import WASILibc
 @inline(__always) private func c_log(_ x: Double) -> Double { log(x) }
 @inline(__always) private func c_log2(_ x: Float) -> Float { log2(x) }
 @inline(__always) private func c_log2(_ x: Double) -> Double { log2(x) }
+@inline(__always) private func c_log10(_ x: Float) -> Float { log10(x) }
+@inline(__always) private func c_log10(_ x: Double) -> Double { log10(x) }
 @inline(__always) private func c_exp(_ x: Float) -> Float { exp(x) }
 @inline(__always) private func c_exp(_ x: Double) -> Double { exp(x) }
 @inline(__always) private func c_exp2(_ x: Float) -> Float { exp2(x) }
@@ -52,6 +54,9 @@ public enum maths {
 
     public static func log2(_ f: Float) -> Float { c_log2(f) }
     public static func log2(_ f: Double) -> Double { c_log2(f) }
+
+    public static func log10(_ f: Float) -> Float { c_log10(f) }
+    public static func log10(_ f: Double) -> Double { c_log10(f) }
 
     public static func exp(_ f: Float) -> Float { c_exp(f) }
     public static func exp(_ f: Double) -> Double { c_exp(f) }
